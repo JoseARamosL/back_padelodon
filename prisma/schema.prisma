@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pista {
+  id       Int       @id @default(autoincrement())
+  nombre   String
+  reservas Reserva[]
+  horarios Horario[]
+}
+
+model Horario {
+  id       Int       @id @default(autoincrement())
+  hora     DateTime
+  pistaId  Int
+  pista    Pista     @relation(fields: [pistaId], references: [id])
+  reservas Reserva[]
+}
+
+model Reserva {
+  id           Int     @id @default(autoincrement())
+  horarioId    Int
+  nombre       String
+  codigoPostal String
+  telefono     String
+  estado       String  @default("libre")
+  horario      Horario @relation(fields: [horarioId], references: [id])
+  Pista        Pista?  @relation(fields: [pistaId], references: [id])
+  pistaId      Int?
+}
